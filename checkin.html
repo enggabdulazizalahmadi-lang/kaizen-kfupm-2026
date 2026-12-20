@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Check-in</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0F2A44">
+<link rel="icon" href="kfupm-logo.png">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="config.js"></script>
+<style>
+:root{--navy:#0F2A44;--amber:#F5B700;--mist:#E8ECEE;--green:#1E9E5A;--red:#E0402F;--orange:#E89A00;--ink:#1b2733;--muted:#5d6b78}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,Tahoma,sans-serif;background:var(--mist);color:var(--ink);min-height:100vh}
+.hidden{display:none!important}
+button{font:inherit;cursor:pointer}
+input{font:inherit}
+/* login */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:var(--navy)}
+.lbox{background:#fff;border-radius:24px;padding:28px;max-width:380px;width:100%;text-align:center}
+.lbox img{width:72px;height:72px;object-fit:contain;margin:0 auto 10px;display:block}
+.lbox h1{margin:0 0 4px;color:var(--navy);font-size:24px}
+.lbox p{margin:0 0 18px;color:var(--muted)}
+.inp{width:100%;font-size:18px;border:1.5px solid #cfd7dd;border-radius:14px;padding:14px 16px;background:#fbfcfd;text-align:center;letter-spacing:2px}
+.inp:focus{outline:0;border-color:var(--navy);box-shadow:0 0 0 3px rgba(15,42,68,.12)}
+.big{width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;background:var(--amber);color:var(--navy);margin-top:12px}
+.big[disabled]{opacity:.6}
+.lerr{color:var(--red);margin-top:10px;min-height:22px}
+/* app */
+header{background:var(--navy);color:#fff;padding:12px 16px calc(14px);position:sticky;top:0;z-index:10}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hrow h1{margin:0;font-size:16px;font-weight:600;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbtns{display:flex;gap:8px;flex:0 0 auto}
+.hb{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+.count{display:flex;align-items:baseline;gap:8px;margin-top:6px;direction:ltr;justify-content:center}
+.count .n{font-size:46px;font-weight:700;color:var(--amber);line-height:1}
+.count .d{font-size:26px;font-weight:600;opacity:.7}
+.count .l{font-size:14px;opacity:.75;margin-left:6px}
+.bar{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(15,42,68,.06)}
+nav.tabs button{border:0;background:var(--mist);border-radius:12px;padding:12px 6px;font-weight:700;color:var(--navy);display:flex;flex-direction:column;align-items:center;gap:4px;font-size:14px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{background:var(--navy);color:#fff}
+main{padding:14px;max-width:640px;margin:0 auto}
+/* scan */
+.cam{position:relative;background:#000;border-radius:20px;overflow:hidden;aspect-ratio:1/1;max-height:70vh;margin:0 auto}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;inset:16%;border:4px solid rgba(245,183,0,.9);border-radius:22px;box-shadow:0 0 0 999px rgba(0,0,0,.35)}
+.cam .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;font-weight:600}
+.scanbtn{margin-top:12px}
+/* search */
+.search{position:relative}
+.search input{width:100%;font-size:17px;border:1.5px solid #cfd7dd;border-radius:14px;padding:14px 16px;background:#fff}
+.search input:focus{outline:0;border-color:var(--navy)}
+.list{margin-top:12px;display:grid;gap:8px}
+.item{background:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;border:0;text-align:start;width:100%}
+.item .who{flex:1;min-width:0}
+.item .nm{font-weight:700;color:var(--navy);font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .sub{color:var(--muted);font-size:13px;direction:ltr;text-align:start}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.p-Approved{background:#e3f4ea;color:var(--green)}
+.p-Walk-in{background:#e6edf5;color:var(--navy)}
+.p-Pending{background:#fff4d6;color:#8a6500}
+.p-Not{background:#fde8e6;color:var(--red)}
+.p-in{background:var(--green);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:30px 0}
+/* walk-in */
+.card{background:#fff;border-radius:18px;padding:18px}
+.card label{display:block;font-weight:600;color:var(--navy);margin:0 0 6px}
+.card .inp{text-align:start;letter-spacing:0;margin-bottom:14px;font-size:17px}
+.ok-note{color:var(--green);font-weight:700;margin-top:10px;min-height:24px}
+/* flash */
+#flash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:30px}
+#flash.g{background:var(--green)}
+#flash.a{background:var(--orange)}
+#flash.r{background:var(--red)}
+#flash .ic{width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;margin-bottom:18px}
+#flash .ic svg{width:64px;height:64px}
+#flash .t1{font-size:30px;font-weight:700;line-height:1.2;max-width:90vw;word-break:break-word}
+#flash .t2{font-size:19px;opacity:.95;margin-top:8px}
+#flash .acts{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+#flash .acts button{border:2px solid #fff;background:transparent;color:#fff;border-radius:14px;padding:13px 22px;font-weight:700;font-size:17px}
+#flash .acts button.solid{background:#fff;color:var(--red)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:600}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="lbox" id="loginForm">
+    <img id="llogo" alt="">
+    <h1 id="lt"></h1>
+    <p id="lev"></p>
+    <input class="inp" id="pw" type="password" autocomplete="current-password" autocapitalize="characters">
+    <button class="big" id="lbtn" type="submit"></button>
+    <div class="lerr" id="lerr"></div>
+  </form>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <div class="hrow"><h1 id="evName"></h1><div class="hbtns"><button class="hb" id="langBtn" type="button"></button><button class="hb" id="logout" type="button"></button></div></div>
+    <div class="count"><span class="n" id="cIn">0</span><span class="d">/ <span id="cExp">0</span></span><span class="l" id="cLabel"></span></div>
+    <div class="bar"><i id="cBar"></i></div>
+  </header>
+  <nav class="tabs">
+    <button type="button" data-tab="scan" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="8" y="8" width="8" height="8" rx="1"/></svg><span id="tScan"></span></button>
+    <button type="button" data-tab="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="tSearch"></span></button>
+    <button type="button" data-tab="walk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="8" r="4"/><path d="M3 20c0-3.5 3-6 7-6s7 2.5 7 6M19 8v6M16 11h6"/></svg><span id="tWalk"></span></button>
+  </nav>
+  <main>
+    <div id="p-scan">
+      <div class="cam"><video id="video" playsinline muted></video><div class="frame"></div><div class="msg" id="camMsg"></div></div>
+      <button class="big scanbtn" id="scanBtn" type="button"></button>
+      <canvas id="canvas" class="hidden"></canvas>
+    </div>
+    <div id="p-search" class="hidden">
+      <div class="search"><input id="q" type="search" autocomplete="off"></div>
+      <div class="list" id="list"></div>
+    </div>
+    <div id="p-walk" class="hidden">
+      <form class="card" id="walkForm">
+        <label for="wName" id="lwName"></label><input class="inp" id="wName" type="text" autocomplete="off">
+        <label for="wPhone" id="lwPhone"></label><input class="inp" id="wPhone" type="tel" inputmode="tel" dir="ltr">
+        <label for="wEmail" id="lwEmail"></label><input class="inp" id="wEmail" type="email" inputmode="email" dir="ltr">
+        <button class="big" type="submit" id="wBtn"></button>
+        <div class="ok-note" id="wNote"></div>
+      </form>
+    </div>
+  </main>
+</section>
+
+<div id="flash" class="hidden"></div>
+
+<script>
+(function () {
+  var E = window.EVENT || {};
+  var L = {
+    en: { title: 'Door check-in', pw: 'Password', login: 'Log in', badpw: 'Wrong password', net: 'Can\'t reach the server. Check the internet and try again.',
+      logout: 'Log out', checkedIn: 'checked in', scan: 'Scan', search: 'Search', walk: 'Walk-in', start: 'Start camera', stop: 'Stop camera',
+      camOff: 'Tap "Start camera" to scan tickets', camErr: 'Camera not available. Allow camera access, or use Search.', q: 'Name, phone or ticket code',
+      none: 'No matches', welcome: 'Checked in', already: 'Already checked in', at: 'at', notFound: 'Ticket not found', notApproved: 'Not approved',
+      anyway: 'Check in anyway', close: 'Close', name: 'Full name', phone: 'Mobile', email: 'Email (optional)', add: 'Add & check in', added: 'Added and checked in:',
+      needName: 'Enter a name', confirmAny: 'is not approved (status: ', yes: 'Check in' },
+    ar: { title: 'تسجيل الحضور', pw: 'كلمة المرور', login: 'دخول', badpw: 'كلمة المرور غير صحيحة', net: 'ما قدرنا نوصل للخادم. تأكد من الإنترنت وحاول مرة ثانية.',
+      logout: 'خروج', checkedIn: 'حضروا', scan: 'مسح', search: 'بحث', walk: 'حضور مباشر', start: 'تشغيل الكاميرا', stop: 'إيقاف الكاميرا',
+      camOff: 'اضغط "تشغيل الكاميرا" لمسح التذاكر', camErr: 'الكاميرا غير متاحة. اسمح بالوصول للكاميرا أو استخدم البحث.', q: 'الاسم أو الجوال أو رمز التذكرة',
+      none: 'لا توجد نتائج', welcome: 'تم تسجيل الحضور', already: 'مسجّل حضوره من قبل', at: 'الساعة', notFound: 'التذكرة غير موجودة', notApproved: 'غير مقبول',
+      anyway: 'سجّل حضوره على أي حال', close: 'إغلاق', name: 'الاسم الكامل', phone: 'الجوال', email: 'الإيميل (اختياري)', add: 'أضف وسجّل الحضور', added: 'تمت الإضافة وتسجيل الحضور:',
+      needName: 'اكتب الاسم', confirmAny: 'غير مقبول (الحالة: ', yes: 'سجّل' }
+  };
+  var lang = 'en';
+  try { lang = localStorage.getItem('ci_lang') || (E.defaultLang === 'ar' ? 'ar' : 'en'); } catch (x) {}
+  var pw = '';
+  try { pw = localStorage.getItem('ci_pw') || ''; } catch (x) {}
+  var people = [], tab = 'scan', scanning = false, stream = null, detector = null, busy = false, lastCode = '', lastAt = 0, timer = null;
+
+  function $(id) { return document.getElementById(id); }
+  function s(k) { return (L[lang] && L[lang][k]) || L.en[k]; }
+  function tt(o) { return !o ? '' : (typeof o === 'string' ? o : (o[lang] || o.en || o.ar || '')); }
+  function esc(v) { return String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+  function texts() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    if (E.logo) $('llogo').src = E.logo; else $('llogo').style.display = 'none';
+    $('lt').textContent = s('title'); $('lev').textContent = tt(E.title) + ' ' + tt(E.subtitle);
+    $('pw').placeholder = s('pw'); $('lbtn').textContent = s('login');
+    $('evName').textContent = tt(E.title) + ' ' + tt(E.subtitle);
+    $('langBtn').textContent = lang === 'ar' ? 'EN' : 'عربي'; $('logout').textContent = s('logout');
+    $('cLabel').textContent = s('checkedIn');
+    $('tScan').textContent = s('scan'); $('tSearch').textContent = s('search'); $('tWalk').textContent = s('walk');
+    $('scanBtn').textContent = scanning ? s('stop') : s('start');
+    if (!scanning) $('camMsg').textContent = s('camOff');
+    $('q').placeholder = s('q');
+    $('lwName').textContent = s('name'); $('lwPhone').textContent = s('phone'); $('lwEmail').textContent = s('email'); $('wBtn').textContent = s('add');
+    renderList();
+  }
+
+  function jsonp(url) {
+    return new Promise(function (resolve, reject) {
+      var cb = '__ci' + Date.now() + Math.floor(Math.random() * 1000); var el = document.createElement('script');
+      var to = setTimeout(function () { done(); reject(new Error('timeout')); }, 15000);
+      function done() { clearTimeout(to); try { delete window[cb]; } catch (x) { window[cb] = undefined; } if (el.parentNode) el.parentNode.removeChild(el); }
+      window[cb] = function (d) { done(); resolve(d); };
+      el.onerror = function () { done(); reject(new Error('jsonp')); };
+      el.src = url + '&callback=' + cb; document.body.appendChild(el);
+    });
+  }
+
+  async function api(action, extra) {
+    var payload = { action: action, pw: pw };
+    Object.keys(extra || {}).forEach(function (k) { payload[k] = extra[k]; });
+    try {
+      var r = await fetch(E.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+      return await r.json();
+    } catch (e) {
+      var qs = '?action=' + encodeURIComponent(action) + '&pw=' + encodeURIComponent(pw);
+      if (extra && extra.code) qs += '&code=' + encodeURIComponent(extra.code);
+      if (extra && extra.force) qs += '&force=true';
+      if (extra && extra.data) qs += '&data=' + encodeURIComponent(JSON.stringify(extra.data));
+      return jsonp(E.endpoint + qs);
+    }
+  }
+
+  function counts() {
+    var exp = 0, inn = 0;
+    people.forEach(function (p) { if (p.status === 'Approved' || p.status === 'Walk-in') exp++; if (p.checkedIn) inn++; });
+    $('cIn').textContent = inn; $('cExp').textContent = exp;
+    $('cBar').style.width = (exp ? Math.min(100, Math.round(inn / exp * 100)) : 0) + '%';
+  }
+
+  async function refresh() {
+    try {
+      var d = await api('list');
+      if (d && d.ok) { people = d.list || []; counts(); renderList(); }
+      else if (d && d.error === 'auth') { doLogout(); }
+    } catch (x) {}
+  }
+
+  function pillFor(p) {
+    if (p.checkedIn) return '<span class="pill p-in">✓ ' + esc(p.checkedIn) + '</span>';
+    var cls = p.status === 'Not approved' ? 'p-Not' : 'p-' + p.status;
+    return '<span class="pill ' + esc(cls) + '">' + esc(p.status) + '</span>';
+  }
+
+  function renderList() {
+    var q = String($('q').value || '').trim().toLowerCase();
+    var qd = q.replace(/\D/g, '');
+    var res = people.filter(function (p) {
+      if (!q) return true;
+      return p.name.toLowerCase().indexOf(q) >= 0 || p.code.toLowerCase().indexOf(q) >= 0 || (qd.length >= 3 && p.phone.replace(/\D/g, '').indexOf(qd) >= 0);
+    }).slice(0, 80);
+    if (!res.length) { $('list').innerHTML = '<div class="empty">' + esc(s('none')) + '</div>'; return; }
+    $('list').innerHTML = res.map(function (p) {
+      return '<button type="button" class="item" data-code="' + esc(p.code) + '"><div class="who"><div class="nm" dir="auto">' + esc(p.name) + '</div><div class="sub">' + esc(p.code) + (p.phone ? ' · ' + esc(p.phone) : '') + '</div></div>' + pillFor(p) + '</button>';
+    }).join('');
+  }
+
+  function beep(ok) {
+    try { if (navigator.vibrate) navigator.vibrate(ok ? 80 : [60, 60, 60]); } catch (x) {}
+    try {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      var ctx = beep.ctx || (beep.ctx = new C()); var o = ctx.createOscillator(); var g = ctx.createGain();
+      o.frequency.value = ok ? 880 : 220; g.gain.value = 0.08; o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + (ok ? 0.12 : 0.3));
+    } catch (x) {}
+  }
+
+  var ICON_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ICON_WARN = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  var ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  function flash(kind, t1, t2, actions) {
+    var f = $('flash'); f.className = kind;
+    f.innerHTML = '<div class="ic">' + (kind === 'g' ? ICON_OK : kind === 'a' ? ICON_WARN : ICON_X) + '</div><div class="t1" dir="auto">' + esc(t1) + '</div>' + (t2 ? '<div class="t2" dir="auto">' + esc(t2) + '</div>' : '') + '<div class="acts" id="facts"></div>';
+    var acts = $('facts');
+    (actions || []).forEach(function (a) { var b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; if (a.solid) b.className = 'solid'; b.addEventListener('click', function (ev) { ev.stopPropagation(); a.fn(); }); acts.appendChild(b); });
+    var closeB = document.createElement('button'); closeB.type = 'button'; closeB.textContent = s('close'); closeB.addEventListener('click', function (ev) { ev.stopPropagation(); hideFlash(); }); acts.appendChild(closeB);
+    busy = true;
+    clearTimeout(flash.t);
+    if (!actions || !actions.length) flash.t = setTimeout(hideFlash, kind === 'g' ? 1600 : 2600);
+  }
+  function hideFlash() { clearTimeout(flash.t); $('flash').className = 'hidden'; busy = false; lastAt = Date.now(); }
+
+  async function checkin(code, force) {
+    busy = true;
+    var d;
+    try { d = await api('checkin', { code: code, force: !!force }); }
+    catch (x) { busy = false; flash('r', s('net'), ''); return; }
+    if (d && d.ok && d.already) { beep(false); flash('a', d.name, s('already') + ' ' + s('at') + ' ' + d.time); }
+    else if (d && d.ok) { beep(true); flash('g', d.name, s('welcome') + ' · ' + d.time); }
+    else if (d && d.error === 'not_approved') {
+      beep(false);
+      flash('r', d.name, s('notApproved') + ' (' + d.status + ')', [{ label: s('anyway'), solid: true, fn: function () { hideFlash(); checkin(code, true); } }]);
+    }
+    else if (d && d.error === 'auth') { doLogout(); }
+    else { beep(false); flash('r', s('notFound'), code); }
+    refresh();
+  }
+
+  function norm(raw) {
+    var v = String(raw || '').trim();
+    var m = v.match(/[?&]c=([A-Za-z0-9]+)/); if (m) v = m[1];
+    return v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  }
+  function onCode(raw) {
+    var code = norm(raw); if (!code || busy) return;
+    if (code === lastCode && Date.now() - lastAt < 2000) return;
+    lastCode = code; lastAt = Date.now();
+    checkin(code, false);
+  }
+
+  function loadJsQR() {
+    return new Promise(function (res, rej) {
+      if (window.jsQR) return res();
+      var el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+      el.onload = function () { res(); }; el.onerror = rej; document.head.appendChild(el);
+    });
+  }
+
+  async function startScan() {
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+      var v = $('video'); v.srcObject = stream; await v.play();
+      detector = null;
+      if ('BarcodeDetector' in window) { try { var fm = await window.BarcodeDetector.getSupportedFormats(); if (fm.indexOf('qr_code') >= 0) detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (x) { detector = null; } }
+      if (!detector) await loadJsQR();
+      scanning = true; $('camMsg').textContent = ''; $('scanBtn').textContent = s('stop');
+      loop();
+    } catch (e) {
+      scanning = false; $('camMsg').textContent = s('camErr'); $('scanBtn').textContent = s('start');
+    }
+  }
+  function stopScan() {
+    scanning = false;
+    if (stream) stream.getTracks().forEach(function (tr) { tr.stop(); });
+    stream = null; $('video').srcObject = null; $('scanBtn').textContent = s('start'); $('camMsg').textContent = s('camOff');
+  }
+  async function loop() {
+    if (!scanning) return;
+    var v = $('video');
+    if (!busy && v.readyState >= 2) {
+      try {
+        if (detector) {
+          var codes = await detector.detect(v);
+          if (codes && codes.length) onCode(codes[0].rawValue);
+        } else if (window.jsQR) {
+          var c = $('canvas'); var w = v.videoWidth, h = v.videoHeight; var sc = Math.min(1, 640 / Math.max(w, h));
+          c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+          var ctx = c.getContext('2d', { willReadFrequently: true }); ctx.drawImage(v, 0, 0, c.width, c.height);
+          var img = ctx.getImageData(0, 0, c.width, c.height);
+          var r = window.jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+          if (r && r.data) onCode(r.data);
+        }
+      } catch (x) {}
+    }
+    setTimeout(loop, 160);
+  }
+
+  function setTab(name) {
+    tab = name;
+    Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    $('p-scan').classList.toggle('hidden', name !== 'scan');
+    $('p-search').classList.toggle('hidden', name !== 'search');
+    $('p-walk').classList.toggle('hidden', name !== 'walk');
+    if (name !== 'scan' && scanning) stopScan();
+    if (name === 'search') { renderList(); setTimeout(function () { $('q').focus(); }, 50); }
+  }
+
+  function showApp() {
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    counts(); renderList();
+    clearInterval(timer); timer = setInterval(refresh, 30000);
+  }
+  function doLogout() {
+    try { localStorage.removeItem('ci_pw'); } catch (x) {}
+    pw = ''; people = []; stopScan(); clearInterval(timer);
+    $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('pw').value = '';
+  }
+
+  async function tryLogin(p, silent) {
+    pw = String(p || '').trim();
+    if (!pw) return;
+    $('lbtn').disabled = true; $('lerr').textContent = '';
+    var d = null;
+    try { d = await api('list'); } catch (x) { d = null; }
+    $('lbtn').disabled = false;
+    if (d && d.ok) {
+      try { localStorage.setItem('ci_pw', pw); } catch (x) {}
+      people = d.list || []; showApp();
+    } else if (d && d.error === 'auth') {
+      if (!silent) $('lerr').textContent = s('badpw');
+      try { localStorage.removeItem('ci_pw'); } catch (x) {}
+      pw = '';
+    } else if (!silent) { $('lerr').textContent = s('net'); }
+  }
+
+  $('loginForm').addEventListener('submit', function (e) { e.preventDefault(); tryLogin($('pw').value, false); });
+  $('logout').addEventListener('click', doLogout);
+  $('langBtn').addEventListener('click', function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('ci_lang', lang); } catch (x) {} texts(); });
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); }); });
+  $('scanBtn').addEventListener('click', function () { if (scanning) stopScan(); else startScan(); });
+  $('q').addEventListener('input', renderList);
+  $('list').addEventListener('click', function (e) {
+    var b = e.target.closest('.item'); if (!b) return;
+    var code = b.getAttribute('data-code');
+    var p = people.filter(function (x) { return x.code === code; })[0];
+    if (p && p.status !== 'Approved' && p.status !== 'Walk-in' && !p.checkedIn) {
+      flash('r', p.name, s('notApproved') + ' (' + p.status + ')', [{ label: s('anyway'), solid: true, fn: function () { hideFlash(); checkin(code, true); } }]);
+      return;
+    }
+    checkin(code, false);
+  });
+  $('walkForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var name = $('wName').value.trim();
+    if (name.length < 2) { $('wNote').style.color = 'var(--red)'; $('wNote').textContent = s('needName'); return; }
+    $('wBtn').disabled = true; $('wNote').textContent = '';
+    var d = null;
+    try { d = await api('walkin', { data: { name: name, phone: $('wPhone').value.trim(), email: $('wEmail').value.trim() } }); } catch (x) { d = null; }
+    $('wBtn').disabled = false;
+    if (d && d.ok) {
+      $('wNote').style.color = 'var(--green)'; $('wNote').textContent = s('added') + ' ' + d.name + ' (' + d.code + ')';
+      $('wName').value = ''; $('wPhone').value = ''; $('wEmail').value = ''; beep(true); refresh();
+    } else if (d && d.error === 'auth') { doLogout(); }
+    else { $('wNote').style.color = 'var(--red)'; $('wNote').textContent = s('net'); }
+  });
+
+  texts();
+  if (pw) tryLogin(pw, true);
+})();
+</script>
+</body>
+</html>
+<!-- END OF FILE -->
